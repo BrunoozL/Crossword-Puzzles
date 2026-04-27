@@ -1,12 +1,12 @@
 const animalsData = [
-    { name: 'GIRAFA', emoji: '🦒' },
-    { name: 'JACARE', emoji: '🐊' },
-    { name: 'GORILA', emoji: '🦍' },
-    { name: 'LEAO', emoji: '🦁' },
-    { name: 'TIGRE', emoji: '🐅' },
-    { name: 'MACACO', emoji: '🐒' },
-    { name: 'ELEFANTE', emoji: '🐘' },
-    { name: 'ZEBRA', emoji: '🦓' }
+    { name: 'GIRAFA', emoji: '🦒', color: '#ef4444' },
+    { name: 'JACARE', emoji: '🐊', color: '#84cc16' },
+    { name: 'GORILA', emoji: '🦍', color: '#d946ef' },
+    { name: 'LEAO', emoji: '🦁', color: '#f59e0b' },
+    { name: 'TIGRE', emoji: '🐅', color: '#a855f7' },
+    { name: 'MACACO', emoji: '🐒', color: '#ec4899' },
+    { name: 'ELEFANTE', emoji: '🐘', color: '#10b981' },
+    { name: 'ZEBRA', emoji: '🦓', color: '#f97316' }
 ];
 
 const GRID_COLS = 14;
@@ -16,6 +16,9 @@ let isSelecting = false;
 let startCell = null;
 let selectedCells = [];
 let foundAnimals = new Set();
+let timerInterval;
+let timeLeft = 300; // 5 minutos
+let gameActive = false;
 
 const gridElement = document.getElementById('word-grid');
 const animalsListElement = document.getElementById('animals-list');
@@ -26,9 +29,37 @@ const animalModal = document.getElementById('animal-modal');
 const animalModalName = document.getElementById('animal-modal-name');
 const animalModalBtn = document.getElementById('continue-btn');
 
+const timerElement = document.getElementById('timer');
+const gameOverModal = document.getElementById('game-over-modal');
+const tryAgainBtn = document.getElementById('try-again-btn');
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            gameActive = false;
+            gameOverModal.classList.remove('hidden');
+        }
+    }, 1000);
+}
+
 function initGame() {
     foundAnimals.clear();
     winModal.classList.add('hidden');
+    gameOverModal.classList.add('hidden');
+    gameActive = true;
+    timeLeft = 300;
+    startTimer();
     generateGrid();
     renderAnimalsList();
     renderGrid();
@@ -106,6 +137,9 @@ function renderGrid() {
             cell.dataset.row = r;
             cell.dataset.col = c;
             cell.textContent = grid[r][c];
+            cell.dataset.foundColors = '[]';
+            cell.style.background = '';
+            cell.style.boxShadow = '';
             
             // Eventos de mouse/touch
             cell.addEventListener('mousedown', startSelection);
@@ -134,6 +168,7 @@ function renderAnimalsList() {
 
 // Lógica de Seleção
 function startSelection(e) {
+    if (!gameActive) return;
     isSelecting = true;
     startCell = e.target;
     clearSelection();
@@ -141,7 +176,7 @@ function startSelection(e) {
 }
 
 function continueSelection(e) {
-    if (!isSelecting || !startCell) return;
+    if (!isSelecting || !startCell || !gameActive) return;
     const currentCell = e.target;
     
     calculateSelectionLine(startCell, currentCell);
@@ -164,6 +199,20 @@ function endSelection() {
         selectedCells.forEach(c => {
             c.classList.remove('selected');
             c.classList.add('found');
+            
+            let colors = JSON.parse(c.dataset.foundColors || '[]');
+            if (!colors.includes(matchedAnimal.color)) {
+                colors.push(matchedAnimal.color);
+            }
+            c.dataset.foundColors = JSON.stringify(colors);
+            
+            if (colors.length === 1) {
+                c.style.background = colors[0];
+                c.style.boxShadow = `0 0 10px ${colors[0]}`;
+            } else {
+                c.style.background = `linear-gradient(45deg, ${colors.join(', ')})`;
+                c.style.boxShadow = `0 0 10px ${colors[0]}`;
+            }
         });
         
         // Riscar o animal na lista
@@ -189,6 +238,8 @@ animalModalBtn.addEventListener('click', () => {
     animalModal.classList.add('hidden');
     // Checar vitória aqui, quando continuar
     if (foundAnimals.size === animalsData.length) {
+        clearInterval(timerInterval);
+        gameActive = false;
         setTimeout(() => {
             winModal.classList.remove('hidden');
         }, 400);
@@ -272,6 +323,7 @@ function setupEventListeners() {
     document.addEventListener('mouseup', endSelection);
     document.addEventListener('touchend', handleTouchEnd);
     restartBtn.addEventListener('click', initGame);
+    tryAgainBtn.addEventListener('click', initGame);
 }
 
 // Iniciar o jogo

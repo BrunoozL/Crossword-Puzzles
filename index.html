@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caça-Palavras Animal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Caça-Palavras</h1>
+            <p>Encontre o nome dos animais dentro das palavras abaixo!</p>
+        </header>
+
+        <main>
+            <section class="animals-container">
+                <ul id="animals-list">
+                    <!-- Gerado via JS -->
+                </ul>
+            </section>
+
+            <div class="board-container">
+                <div id="word-grid" class="grid"></div>
+            </div>
+        </main>
+        
+        <div id="animal-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Você encontrou!</h2>
+                <p id="animal-modal-name" class="highlight-word">GIRAFA</p>
+                <button id="continue-btn" class="action-btn">Continuar</button>
+            </div>
+        </div>
+        
+        <div id="win-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>🎉 Parabéns! 🎉</h2>
+                <p>Você encontrou todos os animais!</p>
+                <button id="restart-btn" class="action-btn">Jogar Novamente</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
